@@ -4640,6 +4640,7 @@ const (
 	AculContextEnumUntrustedDataAuthorizationParamsUILocales  AculContextEnum = "untrusted_data.authorization_params.ui_locales"
 	AculContextEnumUserOrganizations                          AculContextEnum = "user.organizations"
 	AculContextEnumTransactionCustomDomainDomain              AculContextEnum = "transaction.custom_domain.domain"
+	AculContextEnumExperiment                                 AculContextEnum = "experiment"
 )
 
 func NewAculContextEnumFromString(s string) (AculContextEnum, error) {
@@ -4678,6 +4679,8 @@ func NewAculContextEnumFromString(s string) (AculContextEnum, error) {
 		return AculContextEnumUserOrganizations, nil
 	case "transaction.custom_domain.domain":
 		return AculContextEnumTransactionCustomDomainDomain, nil
+	case "experiment":
+		return AculContextEnumExperiment, nil
 	}
 	var t AculContextEnum
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -16764,20 +16767,21 @@ var (
 	connectionOptionsCommonOidcFieldDpopSigningAlg                   = big.NewInt(1 << 5)
 	connectionOptionsCommonOidcFieldFederatedConnectionsAccessTokens = big.NewInt(1 << 6)
 	connectionOptionsCommonOidcFieldIconURL                          = big.NewInt(1 << 7)
-	connectionOptionsCommonOidcFieldIDTokenSignedResponseAlgs        = big.NewInt(1 << 8)
-	connectionOptionsCommonOidcFieldIssuer                           = big.NewInt(1 << 9)
-	connectionOptionsCommonOidcFieldJwksURI                          = big.NewInt(1 << 10)
-	connectionOptionsCommonOidcFieldOidcMetadata                     = big.NewInt(1 << 11)
-	connectionOptionsCommonOidcFieldScope                            = big.NewInt(1 << 12)
-	connectionOptionsCommonOidcFieldSendBackChannelNonce             = big.NewInt(1 << 13)
-	connectionOptionsCommonOidcFieldSetUserRootAttributes            = big.NewInt(1 << 14)
-	connectionOptionsCommonOidcFieldTenantDomain                     = big.NewInt(1 << 15)
-	connectionOptionsCommonOidcFieldTokenEndpoint                    = big.NewInt(1 << 16)
-	connectionOptionsCommonOidcFieldTokenEndpointAuthMethod          = big.NewInt(1 << 17)
-	connectionOptionsCommonOidcFieldTokenEndpointAuthSigningAlg      = big.NewInt(1 << 18)
-	connectionOptionsCommonOidcFieldTokenEndpointJwtcaAudFormat      = big.NewInt(1 << 19)
-	connectionOptionsCommonOidcFieldUpstreamParams                   = big.NewInt(1 << 20)
-	connectionOptionsCommonOidcFieldUserinfoEndpoint                 = big.NewInt(1 << 21)
+	connectionOptionsCommonOidcFieldIDTokenSessionExpirySupported    = big.NewInt(1 << 8)
+	connectionOptionsCommonOidcFieldIDTokenSignedResponseAlgs        = big.NewInt(1 << 9)
+	connectionOptionsCommonOidcFieldIssuer                           = big.NewInt(1 << 10)
+	connectionOptionsCommonOidcFieldJwksURI                          = big.NewInt(1 << 11)
+	connectionOptionsCommonOidcFieldOidcMetadata                     = big.NewInt(1 << 12)
+	connectionOptionsCommonOidcFieldScope                            = big.NewInt(1 << 13)
+	connectionOptionsCommonOidcFieldSendBackChannelNonce             = big.NewInt(1 << 14)
+	connectionOptionsCommonOidcFieldSetUserRootAttributes            = big.NewInt(1 << 15)
+	connectionOptionsCommonOidcFieldTenantDomain                     = big.NewInt(1 << 16)
+	connectionOptionsCommonOidcFieldTokenEndpoint                    = big.NewInt(1 << 17)
+	connectionOptionsCommonOidcFieldTokenEndpointAuthMethod          = big.NewInt(1 << 18)
+	connectionOptionsCommonOidcFieldTokenEndpointAuthSigningAlg      = big.NewInt(1 << 19)
+	connectionOptionsCommonOidcFieldTokenEndpointJwtcaAudFormat      = big.NewInt(1 << 20)
+	connectionOptionsCommonOidcFieldUpstreamParams                   = big.NewInt(1 << 21)
+	connectionOptionsCommonOidcFieldUserinfoEndpoint                 = big.NewInt(1 << 22)
 )
 
 type ConnectionOptionsCommonOidc struct {
@@ -16789,6 +16793,7 @@ type ConnectionOptionsCommonOidc struct {
 	DpopSigningAlg                   *ConnectionDpopSigningAlgEnum                  `json:"dpop_signing_alg,omitempty" url:"dpop_signing_alg,omitempty"`
 	FederatedConnectionsAccessTokens *ConnectionFederatedConnectionsAccessTokens    `json:"federated_connections_access_tokens,omitempty" url:"federated_connections_access_tokens,omitempty"`
 	IconURL                          *ConnectionIconURL                             `json:"icon_url,omitempty" url:"icon_url,omitempty"`
+	IDTokenSessionExpirySupported    *ConnectionIDTokenSessionExpirySupported       `json:"id_token_session_expiry_supported,omitempty" url:"id_token_session_expiry_supported,omitempty"`
 	IDTokenSignedResponseAlgs        *ConnectionIDTokenSignedResponseAlgs           `json:"id_token_signed_response_algs,omitempty" url:"id_token_signed_response_algs,omitempty"`
 	Issuer                           *ConnectionIssuer                              `json:"issuer,omitempty" url:"issuer,omitempty"`
 	JwksURI                          *ConnectionJwksURI                             `json:"jwks_uri,omitempty" url:"jwks_uri,omitempty"`
@@ -16866,6 +16871,13 @@ func (c *ConnectionOptionsCommonOidc) GetIconURL() ConnectionIconURL {
 		return ""
 	}
 	return *c.IconURL
+}
+
+func (c *ConnectionOptionsCommonOidc) GetIDTokenSessionExpirySupported() ConnectionIDTokenSessionExpirySupported {
+	if c == nil || c.IDTokenSessionExpirySupported == nil {
+		return false
+	}
+	return *c.IDTokenSessionExpirySupported
 }
 
 func (c *ConnectionOptionsCommonOidc) GetIDTokenSignedResponseAlgs() ConnectionIDTokenSignedResponseAlgs {
@@ -17034,6 +17046,13 @@ func (c *ConnectionOptionsCommonOidc) SetFederatedConnectionsAccessTokens(federa
 func (c *ConnectionOptionsCommonOidc) SetIconURL(iconURL *ConnectionIconURL) {
 	c.IconURL = iconURL
 	c.require(connectionOptionsCommonOidcFieldIconURL)
+}
+
+// SetIDTokenSessionExpirySupported sets the IDTokenSessionExpirySupported field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionOptionsCommonOidc) SetIDTokenSessionExpirySupported(idTokenSessionExpirySupported *ConnectionIDTokenSessionExpirySupported) {
+	c.IDTokenSessionExpirySupported = idTokenSessionExpirySupported
+	c.require(connectionOptionsCommonOidcFieldIDTokenSessionExpirySupported)
 }
 
 // SetIDTokenSignedResponseAlgs sets the IDTokenSignedResponseAlgs field and marks it as non-optional;
@@ -23811,24 +23830,25 @@ var (
 	connectionOptionsOidcFieldDpopSigningAlg                   = big.NewInt(1 << 5)
 	connectionOptionsOidcFieldFederatedConnectionsAccessTokens = big.NewInt(1 << 6)
 	connectionOptionsOidcFieldIconURL                          = big.NewInt(1 << 7)
-	connectionOptionsOidcFieldIDTokenSignedResponseAlgs        = big.NewInt(1 << 8)
-	connectionOptionsOidcFieldIssuer                           = big.NewInt(1 << 9)
-	connectionOptionsOidcFieldJwksURI                          = big.NewInt(1 << 10)
-	connectionOptionsOidcFieldOidcMetadata                     = big.NewInt(1 << 11)
-	connectionOptionsOidcFieldScope                            = big.NewInt(1 << 12)
-	connectionOptionsOidcFieldSendBackChannelNonce             = big.NewInt(1 << 13)
-	connectionOptionsOidcFieldSetUserRootAttributes            = big.NewInt(1 << 14)
-	connectionOptionsOidcFieldTenantDomain                     = big.NewInt(1 << 15)
-	connectionOptionsOidcFieldTokenEndpoint                    = big.NewInt(1 << 16)
-	connectionOptionsOidcFieldTokenEndpointAuthMethod          = big.NewInt(1 << 17)
-	connectionOptionsOidcFieldTokenEndpointAuthSigningAlg      = big.NewInt(1 << 18)
-	connectionOptionsOidcFieldTokenEndpointJwtcaAudFormat      = big.NewInt(1 << 19)
-	connectionOptionsOidcFieldUpstreamParams                   = big.NewInt(1 << 20)
-	connectionOptionsOidcFieldUserinfoEndpoint                 = big.NewInt(1 << 21)
-	connectionOptionsOidcFieldNonPersistentAttrs               = big.NewInt(1 << 22)
-	connectionOptionsOidcFieldAttributeMap                     = big.NewInt(1 << 23)
-	connectionOptionsOidcFieldDiscoveryURL                     = big.NewInt(1 << 24)
-	connectionOptionsOidcFieldType                             = big.NewInt(1 << 25)
+	connectionOptionsOidcFieldIDTokenSessionExpirySupported    = big.NewInt(1 << 8)
+	connectionOptionsOidcFieldIDTokenSignedResponseAlgs        = big.NewInt(1 << 9)
+	connectionOptionsOidcFieldIssuer                           = big.NewInt(1 << 10)
+	connectionOptionsOidcFieldJwksURI                          = big.NewInt(1 << 11)
+	connectionOptionsOidcFieldOidcMetadata                     = big.NewInt(1 << 12)
+	connectionOptionsOidcFieldScope                            = big.NewInt(1 << 13)
+	connectionOptionsOidcFieldSendBackChannelNonce             = big.NewInt(1 << 14)
+	connectionOptionsOidcFieldSetUserRootAttributes            = big.NewInt(1 << 15)
+	connectionOptionsOidcFieldTenantDomain                     = big.NewInt(1 << 16)
+	connectionOptionsOidcFieldTokenEndpoint                    = big.NewInt(1 << 17)
+	connectionOptionsOidcFieldTokenEndpointAuthMethod          = big.NewInt(1 << 18)
+	connectionOptionsOidcFieldTokenEndpointAuthSigningAlg      = big.NewInt(1 << 19)
+	connectionOptionsOidcFieldTokenEndpointJwtcaAudFormat      = big.NewInt(1 << 20)
+	connectionOptionsOidcFieldUpstreamParams                   = big.NewInt(1 << 21)
+	connectionOptionsOidcFieldUserinfoEndpoint                 = big.NewInt(1 << 22)
+	connectionOptionsOidcFieldNonPersistentAttrs               = big.NewInt(1 << 23)
+	connectionOptionsOidcFieldAttributeMap                     = big.NewInt(1 << 24)
+	connectionOptionsOidcFieldDiscoveryURL                     = big.NewInt(1 << 25)
+	connectionOptionsOidcFieldType                             = big.NewInt(1 << 26)
 )
 
 type ConnectionOptionsOidc struct {
@@ -23840,6 +23860,7 @@ type ConnectionOptionsOidc struct {
 	DpopSigningAlg                   *ConnectionDpopSigningAlgEnum                  `json:"dpop_signing_alg,omitempty" url:"dpop_signing_alg,omitempty"`
 	FederatedConnectionsAccessTokens *ConnectionFederatedConnectionsAccessTokens    `json:"federated_connections_access_tokens,omitempty" url:"federated_connections_access_tokens,omitempty"`
 	IconURL                          *ConnectionIconURL                             `json:"icon_url,omitempty" url:"icon_url,omitempty"`
+	IDTokenSessionExpirySupported    *ConnectionIDTokenSessionExpirySupported       `json:"id_token_session_expiry_supported,omitempty" url:"id_token_session_expiry_supported,omitempty"`
 	IDTokenSignedResponseAlgs        *ConnectionIDTokenSignedResponseAlgs           `json:"id_token_signed_response_algs,omitempty" url:"id_token_signed_response_algs,omitempty"`
 	Issuer                           *ConnectionIssuer                              `json:"issuer,omitempty" url:"issuer,omitempty"`
 	JwksURI                          *ConnectionJwksURI                             `json:"jwks_uri,omitempty" url:"jwks_uri,omitempty"`
@@ -23921,6 +23942,13 @@ func (c *ConnectionOptionsOidc) GetIconURL() ConnectionIconURL {
 		return ""
 	}
 	return *c.IconURL
+}
+
+func (c *ConnectionOptionsOidc) GetIDTokenSessionExpirySupported() ConnectionIDTokenSessionExpirySupported {
+	if c == nil || c.IDTokenSessionExpirySupported == nil {
+		return false
+	}
+	return *c.IDTokenSessionExpirySupported
 }
 
 func (c *ConnectionOptionsOidc) GetIDTokenSignedResponseAlgs() ConnectionIDTokenSignedResponseAlgs {
@@ -24117,6 +24145,13 @@ func (c *ConnectionOptionsOidc) SetFederatedConnectionsAccessTokens(federatedCon
 func (c *ConnectionOptionsOidc) SetIconURL(iconURL *ConnectionIconURL) {
 	c.IconURL = iconURL
 	c.require(connectionOptionsOidcFieldIconURL)
+}
+
+// SetIDTokenSessionExpirySupported sets the IDTokenSessionExpirySupported field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionOptionsOidc) SetIDTokenSessionExpirySupported(idTokenSessionExpirySupported *ConnectionIDTokenSessionExpirySupported) {
+	c.IDTokenSessionExpirySupported = idTokenSessionExpirySupported
+	c.require(connectionOptionsOidcFieldIDTokenSessionExpirySupported)
 }
 
 // SetIDTokenSignedResponseAlgs sets the IDTokenSignedResponseAlgs field and marks it as non-optional;
@@ -24968,23 +25003,24 @@ var (
 	connectionOptionsOktaFieldDpopSigningAlg                   = big.NewInt(1 << 6)
 	connectionOptionsOktaFieldFederatedConnectionsAccessTokens = big.NewInt(1 << 7)
 	connectionOptionsOktaFieldIconURL                          = big.NewInt(1 << 8)
-	connectionOptionsOktaFieldIDTokenSignedResponseAlgs        = big.NewInt(1 << 9)
-	connectionOptionsOktaFieldIssuer                           = big.NewInt(1 << 10)
-	connectionOptionsOktaFieldJwksURI                          = big.NewInt(1 << 11)
-	connectionOptionsOktaFieldOidcMetadata                     = big.NewInt(1 << 12)
-	connectionOptionsOktaFieldScope                            = big.NewInt(1 << 13)
-	connectionOptionsOktaFieldSendBackChannelNonce             = big.NewInt(1 << 14)
-	connectionOptionsOktaFieldSetUserRootAttributes            = big.NewInt(1 << 15)
-	connectionOptionsOktaFieldTenantDomain                     = big.NewInt(1 << 16)
-	connectionOptionsOktaFieldTokenEndpoint                    = big.NewInt(1 << 17)
-	connectionOptionsOktaFieldTokenEndpointAuthMethod          = big.NewInt(1 << 18)
-	connectionOptionsOktaFieldTokenEndpointAuthSigningAlg      = big.NewInt(1 << 19)
-	connectionOptionsOktaFieldTokenEndpointJwtcaAudFormat      = big.NewInt(1 << 20)
-	connectionOptionsOktaFieldUpstreamParams                   = big.NewInt(1 << 21)
-	connectionOptionsOktaFieldUserinfoEndpoint                 = big.NewInt(1 << 22)
-	connectionOptionsOktaFieldAttributeMap                     = big.NewInt(1 << 23)
-	connectionOptionsOktaFieldDomain                           = big.NewInt(1 << 24)
-	connectionOptionsOktaFieldType                             = big.NewInt(1 << 25)
+	connectionOptionsOktaFieldIDTokenSessionExpirySupported    = big.NewInt(1 << 9)
+	connectionOptionsOktaFieldIDTokenSignedResponseAlgs        = big.NewInt(1 << 10)
+	connectionOptionsOktaFieldIssuer                           = big.NewInt(1 << 11)
+	connectionOptionsOktaFieldJwksURI                          = big.NewInt(1 << 12)
+	connectionOptionsOktaFieldOidcMetadata                     = big.NewInt(1 << 13)
+	connectionOptionsOktaFieldScope                            = big.NewInt(1 << 14)
+	connectionOptionsOktaFieldSendBackChannelNonce             = big.NewInt(1 << 15)
+	connectionOptionsOktaFieldSetUserRootAttributes            = big.NewInt(1 << 16)
+	connectionOptionsOktaFieldTenantDomain                     = big.NewInt(1 << 17)
+	connectionOptionsOktaFieldTokenEndpoint                    = big.NewInt(1 << 18)
+	connectionOptionsOktaFieldTokenEndpointAuthMethod          = big.NewInt(1 << 19)
+	connectionOptionsOktaFieldTokenEndpointAuthSigningAlg      = big.NewInt(1 << 20)
+	connectionOptionsOktaFieldTokenEndpointJwtcaAudFormat      = big.NewInt(1 << 21)
+	connectionOptionsOktaFieldUpstreamParams                   = big.NewInt(1 << 22)
+	connectionOptionsOktaFieldUserinfoEndpoint                 = big.NewInt(1 << 23)
+	connectionOptionsOktaFieldAttributeMap                     = big.NewInt(1 << 24)
+	connectionOptionsOktaFieldDomain                           = big.NewInt(1 << 25)
+	connectionOptionsOktaFieldType                             = big.NewInt(1 << 26)
 )
 
 type ConnectionOptionsOkta struct {
@@ -24997,6 +25033,7 @@ type ConnectionOptionsOkta struct {
 	DpopSigningAlg                   *ConnectionDpopSigningAlgEnum                  `json:"dpop_signing_alg,omitempty" url:"dpop_signing_alg,omitempty"`
 	FederatedConnectionsAccessTokens *ConnectionFederatedConnectionsAccessTokens    `json:"federated_connections_access_tokens,omitempty" url:"federated_connections_access_tokens,omitempty"`
 	IconURL                          *ConnectionIconURL                             `json:"icon_url,omitempty" url:"icon_url,omitempty"`
+	IDTokenSessionExpirySupported    *ConnectionIDTokenSessionExpirySupported       `json:"id_token_session_expiry_supported,omitempty" url:"id_token_session_expiry_supported,omitempty"`
 	IDTokenSignedResponseAlgs        *ConnectionIDTokenSignedResponseAlgs           `json:"id_token_signed_response_algs,omitempty" url:"id_token_signed_response_algs,omitempty"`
 	Issuer                           *ConnectionIssuer                              `json:"issuer,omitempty" url:"issuer,omitempty"`
 	JwksURI                          *ConnectionJwksURI                             `json:"jwks_uri,omitempty" url:"jwks_uri,omitempty"`
@@ -25084,6 +25121,13 @@ func (c *ConnectionOptionsOkta) GetIconURL() ConnectionIconURL {
 		return ""
 	}
 	return *c.IconURL
+}
+
+func (c *ConnectionOptionsOkta) GetIDTokenSessionExpirySupported() ConnectionIDTokenSessionExpirySupported {
+	if c == nil || c.IDTokenSessionExpirySupported == nil {
+		return false
+	}
+	return *c.IDTokenSessionExpirySupported
 }
 
 func (c *ConnectionOptionsOkta) GetIDTokenSignedResponseAlgs() ConnectionIDTokenSignedResponseAlgs {
@@ -25280,6 +25324,13 @@ func (c *ConnectionOptionsOkta) SetFederatedConnectionsAccessTokens(federatedCon
 func (c *ConnectionOptionsOkta) SetIconURL(iconURL *ConnectionIconURL) {
 	c.IconURL = iconURL
 	c.require(connectionOptionsOktaFieldIconURL)
+}
+
+// SetIDTokenSessionExpirySupported sets the IDTokenSessionExpirySupported field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionOptionsOkta) SetIDTokenSessionExpirySupported(idTokenSessionExpirySupported *ConnectionIDTokenSessionExpirySupported) {
+	c.IDTokenSessionExpirySupported = idTokenSessionExpirySupported
+	c.require(connectionOptionsOktaFieldIDTokenSessionExpirySupported)
 }
 
 // SetIDTokenSignedResponseAlgs sets the IDTokenSignedResponseAlgs field and marks it as non-optional;
@@ -47279,6 +47330,124 @@ func (c ConnectionWaadProtocolEnumAzureAd) Ptr() *ConnectionWaadProtocolEnumAzur
 
 // Metadata associated with the connection in the form of an object with string values (max 255 chars).  Maximum of 10 metadata properties allowed.
 type ConnectionsMetadata = map[string]*string
+
+// Content Security Policy configuration with multi-policy support.
+var (
+	contentSecurityPolicyConfigFieldEnabled                 = big.NewInt(1 << 0)
+	contentSecurityPolicyConfigFieldPolicies                = big.NewInt(1 << 1)
+	contentSecurityPolicyConfigFieldReportingInfrastructure = big.NewInt(1 << 2)
+)
+
+type ContentSecurityPolicyConfig struct {
+	// Whether CSP is enabled.
+	Enabled                 *bool                       `json:"enabled,omitempty" url:"enabled,omitempty"`
+	Policies                *CspPolicies                `json:"policies,omitempty" url:"policies,omitempty"`
+	ReportingInfrastructure *CspReportingInfrastructure `json:"reporting_infrastructure,omitempty" url:"reporting_infrastructure,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ContentSecurityPolicyConfig) GetEnabled() bool {
+	if c == nil || c.Enabled == nil {
+		return false
+	}
+	return *c.Enabled
+}
+
+func (c *ContentSecurityPolicyConfig) GetPolicies() CspPolicies {
+	if c == nil || c.Policies == nil {
+		return nil
+	}
+	return *c.Policies
+}
+
+func (c *ContentSecurityPolicyConfig) GetReportingInfrastructure() CspReportingInfrastructure {
+	if c == nil || c.ReportingInfrastructure == nil {
+		return CspReportingInfrastructure{}
+	}
+	return *c.ReportingInfrastructure
+}
+
+func (c *ContentSecurityPolicyConfig) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ContentSecurityPolicyConfig) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetEnabled sets the Enabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContentSecurityPolicyConfig) SetEnabled(enabled *bool) {
+	c.Enabled = enabled
+	c.require(contentSecurityPolicyConfigFieldEnabled)
+}
+
+// SetPolicies sets the Policies field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContentSecurityPolicyConfig) SetPolicies(policies *CspPolicies) {
+	c.Policies = policies
+	c.require(contentSecurityPolicyConfigFieldPolicies)
+}
+
+// SetReportingInfrastructure sets the ReportingInfrastructure field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContentSecurityPolicyConfig) SetReportingInfrastructure(reportingInfrastructure *CspReportingInfrastructure) {
+	c.ReportingInfrastructure = reportingInfrastructure
+	c.require(contentSecurityPolicyConfigFieldReportingInfrastructure)
+}
+
+func (c *ContentSecurityPolicyConfig) UnmarshalJSON(data []byte) error {
+	type unmarshaler ContentSecurityPolicyConfig
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ContentSecurityPolicyConfig(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ContentSecurityPolicyConfig) MarshalJSON() ([]byte, error) {
+	type embed ContentSecurityPolicyConfig
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ContentSecurityPolicyConfig) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
 
 var (
 	createActionModuleResponseContentFieldID                      = big.NewInt(1 << 0)
@@ -69915,7 +70084,7 @@ var (
 )
 
 type CreatePhoneTemplateResponseContent struct {
-	ID           string                            `json:"id" url:"id"`
+	ID           *string                           `json:"id,omitempty" url:"id,omitempty"`
 	Channel      *string                           `json:"channel,omitempty" url:"channel,omitempty"`
 	Customizable *bool                             `json:"customizable,omitempty" url:"customizable,omitempty"`
 	Tenant       *string                           `json:"tenant,omitempty" url:"tenant,omitempty"`
@@ -69932,10 +70101,10 @@ type CreatePhoneTemplateResponseContent struct {
 }
 
 func (c *CreatePhoneTemplateResponseContent) GetID() string {
-	if c == nil {
+	if c == nil || c.ID == nil {
 		return ""
 	}
-	return c.ID
+	return *c.ID
 }
 
 func (c *CreatePhoneTemplateResponseContent) GetChannel() string {
@@ -69996,7 +70165,7 @@ func (c *CreatePhoneTemplateResponseContent) require(field *big.Int) {
 
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreatePhoneTemplateResponseContent) SetID(id string) {
+func (c *CreatePhoneTemplateResponseContent) SetID(id *string) {
 	c.ID = id
 	c.require(createPhoneTemplateResponseContentFieldID)
 }
@@ -71665,6 +71834,608 @@ func NewCredentialDeviceTypeEnumFromString(s string) (CredentialDeviceTypeEnum, 
 
 func (c CredentialDeviceTypeEnum) Ptr() *CredentialDeviceTypeEnum {
 	return &c
+}
+
+// CSP directives map. Keys are directive names, values are arrays of directive values.
+type CspDirectives = map[string][]string
+
+type CspFlag string
+
+const (
+	CspFlagUpgradeInsecureRequests CspFlag = "upgrade-insecure-requests"
+	CspFlagBlockAllMixedContent    CspFlag = "block-all-mixed-content"
+)
+
+func NewCspFlagFromString(s string) (CspFlag, error) {
+	switch s {
+	case "upgrade-insecure-requests":
+		return CspFlagUpgradeInsecureRequests, nil
+	case "block-all-mixed-content":
+		return CspFlagBlockAllMixedContent, nil
+	}
+	var t CspFlag
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CspFlag) Ptr() *CspFlag {
+	return &c
+}
+
+// CSP flags (bare directives without values).
+type CspFlags = []CspFlag
+
+// Array of CSP policies (enforcing and/or reporting).
+type CspPolicies = []*CspPolicy
+
+// A single CSP policy with mode, directives, flags, and optional reporting.
+var (
+	cspPolicyFieldMode       = big.NewInt(1 << 0)
+	cspPolicyFieldDirectives = big.NewInt(1 << 1)
+	cspPolicyFieldFlags      = big.NewInt(1 << 2)
+	cspPolicyFieldReporting  = big.NewInt(1 << 3)
+)
+
+type CspPolicy struct {
+	Mode       *CspPolicyMode      `json:"mode,omitempty" url:"mode,omitempty"`
+	Directives *CspDirectives      `json:"directives,omitempty" url:"directives,omitempty"`
+	Flags      *CspFlags           `json:"flags,omitempty" url:"flags,omitempty"`
+	Reporting  *CspPolicyReporting `json:"reporting,omitempty" url:"reporting,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CspPolicy) GetMode() CspPolicyMode {
+	if c == nil || c.Mode == nil {
+		return ""
+	}
+	return *c.Mode
+}
+
+func (c *CspPolicy) GetDirectives() CspDirectives {
+	if c == nil || c.Directives == nil {
+		return nil
+	}
+	return *c.Directives
+}
+
+func (c *CspPolicy) GetFlags() CspFlags {
+	if c == nil || c.Flags == nil {
+		return nil
+	}
+	return *c.Flags
+}
+
+func (c *CspPolicy) GetReporting() CspPolicyReporting {
+	if c == nil || c.Reporting == nil {
+		return CspPolicyReporting{}
+	}
+	return *c.Reporting
+}
+
+func (c *CspPolicy) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CspPolicy) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetMode sets the Mode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspPolicy) SetMode(mode *CspPolicyMode) {
+	c.Mode = mode
+	c.require(cspPolicyFieldMode)
+}
+
+// SetDirectives sets the Directives field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspPolicy) SetDirectives(directives *CspDirectives) {
+	c.Directives = directives
+	c.require(cspPolicyFieldDirectives)
+}
+
+// SetFlags sets the Flags field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspPolicy) SetFlags(flags *CspFlags) {
+	c.Flags = flags
+	c.require(cspPolicyFieldFlags)
+}
+
+// SetReporting sets the Reporting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspPolicy) SetReporting(reporting *CspPolicyReporting) {
+	c.Reporting = reporting
+	c.require(cspPolicyFieldReporting)
+}
+
+func (c *CspPolicy) UnmarshalJSON(data []byte) error {
+	type unmarshaler CspPolicy
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CspPolicy(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CspPolicy) MarshalJSON() ([]byte, error) {
+	type embed CspPolicy
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CspPolicy) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// Policy mode: enforcing or reporting.
+type CspPolicyMode string
+
+const (
+	CspPolicyModeEnforcing CspPolicyMode = "enforcing"
+	CspPolicyModeReporting CspPolicyMode = "reporting"
+)
+
+func NewCspPolicyModeFromString(s string) (CspPolicyMode, error) {
+	switch s {
+	case "enforcing":
+		return CspPolicyModeEnforcing, nil
+	case "reporting":
+		return CspPolicyModeReporting, nil
+	}
+	var t CspPolicyMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CspPolicyMode) Ptr() *CspPolicyMode {
+	return &c
+}
+
+// Per-policy reporting configuration.
+var (
+	cspPolicyReportingFieldReportURI     = big.NewInt(1 << 0)
+	cspPolicyReportingFieldReportToGroup = big.NewInt(1 << 1)
+)
+
+type CspPolicyReporting struct {
+	// HTTPS endpoint for CSP violation reports.
+	ReportURI *string `json:"report_uri,omitempty" url:"report_uri,omitempty"`
+	// Report-To group name for modern reporting.
+	ReportToGroup *string `json:"report_to_group,omitempty" url:"report_to_group,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CspPolicyReporting) GetReportURI() string {
+	if c == nil || c.ReportURI == nil {
+		return ""
+	}
+	return *c.ReportURI
+}
+
+func (c *CspPolicyReporting) GetReportToGroup() string {
+	if c == nil || c.ReportToGroup == nil {
+		return ""
+	}
+	return *c.ReportToGroup
+}
+
+func (c *CspPolicyReporting) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CspPolicyReporting) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetReportURI sets the ReportURI field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspPolicyReporting) SetReportURI(reportURI *string) {
+	c.ReportURI = reportURI
+	c.require(cspPolicyReportingFieldReportURI)
+}
+
+// SetReportToGroup sets the ReportToGroup field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspPolicyReporting) SetReportToGroup(reportToGroup *string) {
+	c.ReportToGroup = reportToGroup
+	c.require(cspPolicyReportingFieldReportToGroup)
+}
+
+func (c *CspPolicyReporting) UnmarshalJSON(data []byte) error {
+	type unmarshaler CspPolicyReporting
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CspPolicyReporting(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CspPolicyReporting) MarshalJSON() ([]byte, error) {
+	type embed CspPolicyReporting
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CspPolicyReporting) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// Report-To header configuration.
+var (
+	cspReportToFieldGroup     = big.NewInt(1 << 0)
+	cspReportToFieldMaxAge    = big.NewInt(1 << 1)
+	cspReportToFieldEndpoints = big.NewInt(1 << 2)
+)
+
+type CspReportTo struct {
+	// Reporting group identifier.
+	Group *string `json:"group,omitempty" url:"group,omitempty"`
+	// Maximum age in seconds for the Report-To header.
+	MaxAge    *int                  `json:"max_age,omitempty" url:"max_age,omitempty"`
+	Endpoints *CspReportToEndpoints `json:"endpoints,omitempty" url:"endpoints,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CspReportTo) GetGroup() string {
+	if c == nil || c.Group == nil {
+		return ""
+	}
+	return *c.Group
+}
+
+func (c *CspReportTo) GetMaxAge() int {
+	if c == nil || c.MaxAge == nil {
+		return 0
+	}
+	return *c.MaxAge
+}
+
+func (c *CspReportTo) GetEndpoints() CspReportToEndpoints {
+	if c == nil || c.Endpoints == nil {
+		return nil
+	}
+	return *c.Endpoints
+}
+
+func (c *CspReportTo) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CspReportTo) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetGroup sets the Group field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspReportTo) SetGroup(group *string) {
+	c.Group = group
+	c.require(cspReportToFieldGroup)
+}
+
+// SetMaxAge sets the MaxAge field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspReportTo) SetMaxAge(maxAge *int) {
+	c.MaxAge = maxAge
+	c.require(cspReportToFieldMaxAge)
+}
+
+// SetEndpoints sets the Endpoints field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspReportTo) SetEndpoints(endpoints *CspReportToEndpoints) {
+	c.Endpoints = endpoints
+	c.require(cspReportToFieldEndpoints)
+}
+
+func (c *CspReportTo) UnmarshalJSON(data []byte) error {
+	type unmarshaler CspReportTo
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CspReportTo(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CspReportTo) MarshalJSON() ([]byte, error) {
+	type embed CspReportTo
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CspReportTo) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// A single reporting endpoint.
+var (
+	cspReportToEndpointFieldURL = big.NewInt(1 << 0)
+)
+
+type CspReportToEndpoint struct {
+	// HTTPS URL for the reporting endpoint.
+	URL *string `json:"url,omitempty" url:"url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CspReportToEndpoint) GetURL() string {
+	if c == nil || c.URL == nil {
+		return ""
+	}
+	return *c.URL
+}
+
+func (c *CspReportToEndpoint) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CspReportToEndpoint) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetURL sets the URL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspReportToEndpoint) SetURL(url *string) {
+	c.URL = url
+	c.require(cspReportToEndpointFieldURL)
+}
+
+func (c *CspReportToEndpoint) UnmarshalJSON(data []byte) error {
+	type unmarshaler CspReportToEndpoint
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CspReportToEndpoint(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CspReportToEndpoint) MarshalJSON() ([]byte, error) {
+	type embed CspReportToEndpoint
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CspReportToEndpoint) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// Array of reporting endpoints.
+type CspReportToEndpoints = []*CspReportToEndpoint
+
+// Reporting-Endpoints header configuration (key-value pairs).
+type CspReportingEndpoints = map[string]string
+
+// Global reporting infrastructure configuration.
+var (
+	cspReportingInfrastructureFieldReportTo           = big.NewInt(1 << 0)
+	cspReportingInfrastructureFieldReportingEndpoints = big.NewInt(1 << 1)
+)
+
+type CspReportingInfrastructure struct {
+	ReportTo           *CspReportTo           `json:"report_to,omitempty" url:"report_to,omitempty"`
+	ReportingEndpoints *CspReportingEndpoints `json:"reporting_endpoints,omitempty" url:"reporting_endpoints,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CspReportingInfrastructure) GetReportTo() CspReportTo {
+	if c == nil || c.ReportTo == nil {
+		return CspReportTo{}
+	}
+	return *c.ReportTo
+}
+
+func (c *CspReportingInfrastructure) GetReportingEndpoints() CspReportingEndpoints {
+	if c == nil || c.ReportingEndpoints == nil {
+		return nil
+	}
+	return *c.ReportingEndpoints
+}
+
+func (c *CspReportingInfrastructure) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CspReportingInfrastructure) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetReportTo sets the ReportTo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspReportingInfrastructure) SetReportTo(reportTo *CspReportTo) {
+	c.ReportTo = reportTo
+	c.require(cspReportingInfrastructureFieldReportTo)
+}
+
+// SetReportingEndpoints sets the ReportingEndpoints field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CspReportingInfrastructure) SetReportingEndpoints(reportingEndpoints *CspReportingEndpoints) {
+	c.ReportingEndpoints = reportingEndpoints
+	c.require(cspReportingInfrastructureFieldReportingEndpoints)
+}
+
+func (c *CspReportingInfrastructure) UnmarshalJSON(data []byte) error {
+	type unmarshaler CspReportingInfrastructure
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CspReportingInfrastructure(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CspReportingInfrastructure) MarshalJSON() ([]byte, error) {
+	type embed CspReportingInfrastructure
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CspReportingInfrastructure) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
 }
 
 var (
@@ -87059,7 +87830,7 @@ var (
 )
 
 type GetPhoneTemplateResponseContent struct {
-	ID           string                            `json:"id" url:"id"`
+	ID           *string                           `json:"id,omitempty" url:"id,omitempty"`
 	Channel      *string                           `json:"channel,omitempty" url:"channel,omitempty"`
 	Customizable *bool                             `json:"customizable,omitempty" url:"customizable,omitempty"`
 	Tenant       *string                           `json:"tenant,omitempty" url:"tenant,omitempty"`
@@ -87076,10 +87847,10 @@ type GetPhoneTemplateResponseContent struct {
 }
 
 func (g *GetPhoneTemplateResponseContent) GetID() string {
-	if g == nil {
+	if g == nil || g.ID == nil {
 		return ""
 	}
-	return g.ID
+	return *g.ID
 }
 
 func (g *GetPhoneTemplateResponseContent) GetChannel() string {
@@ -87140,7 +87911,7 @@ func (g *GetPhoneTemplateResponseContent) require(field *big.Int) {
 
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetPhoneTemplateResponseContent) SetID(id string) {
+func (g *GetPhoneTemplateResponseContent) SetID(id *string) {
 	g.ID = id
 	g.require(getPhoneTemplateResponseContentFieldID)
 }
@@ -88131,22 +88902,24 @@ var (
 	getTenantSettingsResponseContentFieldSandboxVersionsAvailable                       = big.NewInt(1 << 19)
 	getTenantSettingsResponseContentFieldDefaultRedirectionURI                          = big.NewInt(1 << 20)
 	getTenantSettingsResponseContentFieldEnabledLocales                                 = big.NewInt(1 << 21)
-	getTenantSettingsResponseContentFieldSessionCookie                                  = big.NewInt(1 << 22)
-	getTenantSettingsResponseContentFieldSessions                                       = big.NewInt(1 << 23)
-	getTenantSettingsResponseContentFieldOidcLogout                                     = big.NewInt(1 << 24)
-	getTenantSettingsResponseContentFieldAllowOrganizationNameInAuthenticationAPI       = big.NewInt(1 << 25)
-	getTenantSettingsResponseContentFieldCustomizeMfaInPostloginAction                  = big.NewInt(1 << 26)
-	getTenantSettingsResponseContentFieldAcrValuesSupported                             = big.NewInt(1 << 27)
-	getTenantSettingsResponseContentFieldMtls                                           = big.NewInt(1 << 28)
-	getTenantSettingsResponseContentFieldPushedAuthorizationRequestsSupported           = big.NewInt(1 << 29)
-	getTenantSettingsResponseContentFieldAuthorizationResponseIssParameterSupported     = big.NewInt(1 << 30)
-	getTenantSettingsResponseContentFieldSkipNonVerifiableCallbackURIConfirmationPrompt = big.NewInt(1 << 31)
-	getTenantSettingsResponseContentFieldResourceParameterProfile                       = big.NewInt(1 << 32)
-	getTenantSettingsResponseContentFieldClientIDMetadataDocumentSupported              = big.NewInt(1 << 33)
-	getTenantSettingsResponseContentFieldPhoneConsolidatedExperience                    = big.NewInt(1 << 34)
-	getTenantSettingsResponseContentFieldEnableAiGuide                                  = big.NewInt(1 << 35)
-	getTenantSettingsResponseContentFieldDynamicClientRegistrationSecurityMode          = big.NewInt(1 << 36)
-	getTenantSettingsResponseContentFieldCountryCodes                                   = big.NewInt(1 << 37)
+	getTenantSettingsResponseContentFieldSecurityHeaders                                = big.NewInt(1 << 22)
+	getTenantSettingsResponseContentFieldSessionCookie                                  = big.NewInt(1 << 23)
+	getTenantSettingsResponseContentFieldSessions                                       = big.NewInt(1 << 24)
+	getTenantSettingsResponseContentFieldOidcLogout                                     = big.NewInt(1 << 25)
+	getTenantSettingsResponseContentFieldAllowOrganizationNameInAuthenticationAPI       = big.NewInt(1 << 26)
+	getTenantSettingsResponseContentFieldCustomizeMfaInPostloginAction                  = big.NewInt(1 << 27)
+	getTenantSettingsResponseContentFieldAcrValuesSupported                             = big.NewInt(1 << 28)
+	getTenantSettingsResponseContentFieldMtls                                           = big.NewInt(1 << 29)
+	getTenantSettingsResponseContentFieldPushedAuthorizationRequestsSupported           = big.NewInt(1 << 30)
+	getTenantSettingsResponseContentFieldAuthorizationResponseIssParameterSupported     = big.NewInt(1 << 31)
+	getTenantSettingsResponseContentFieldSkipNonVerifiableCallbackURIConfirmationPrompt = big.NewInt(1 << 32)
+	getTenantSettingsResponseContentFieldResourceParameterProfile                       = big.NewInt(1 << 33)
+	getTenantSettingsResponseContentFieldClientIDMetadataDocumentSupported              = big.NewInt(1 << 34)
+	getTenantSettingsResponseContentFieldPhoneConsolidatedExperience                    = big.NewInt(1 << 35)
+	getTenantSettingsResponseContentFieldEnableAiGuide                                  = big.NewInt(1 << 36)
+	getTenantSettingsResponseContentFieldIncludeSessionMetadataInTenantLogs             = big.NewInt(1 << 37)
+	getTenantSettingsResponseContentFieldDynamicClientRegistrationSecurityMode          = big.NewInt(1 << 38)
+	getTenantSettingsResponseContentFieldCountryCodes                                   = big.NewInt(1 << 39)
 )
 
 type GetTenantSettingsResponseContent struct {
@@ -88187,10 +88960,11 @@ type GetTenantSettingsResponseContent struct {
 	// The default absolute redirection uri, must be https
 	DefaultRedirectionURI *string `json:"default_redirection_uri,omitempty" url:"default_redirection_uri,omitempty"`
 	// Supported locales for the user interface.
-	EnabledLocales []SupportedLocales        `json:"enabled_locales,omitempty" url:"enabled_locales,omitempty"`
-	SessionCookie  *SessionCookieSchema      `json:"session_cookie,omitempty" url:"session_cookie,omitempty"`
-	Sessions       *TenantSettingsSessions   `json:"sessions,omitempty" url:"sessions,omitempty"`
-	OidcLogout     *TenantOidcLogoutSettings `json:"oidc_logout,omitempty" url:"oidc_logout,omitempty"`
+	EnabledLocales  []SupportedLocales                     `json:"enabled_locales,omitempty" url:"enabled_locales,omitempty"`
+	SecurityHeaders *TenantSettingsNullableSecurityHeaders `json:"security_headers,omitempty" url:"security_headers,omitempty"`
+	SessionCookie   *SessionCookieSchema                   `json:"session_cookie,omitempty" url:"session_cookie,omitempty"`
+	Sessions        *TenantSettingsSessions                `json:"sessions,omitempty" url:"sessions,omitempty"`
+	OidcLogout      *TenantOidcLogoutSettings              `json:"oidc_logout,omitempty" url:"oidc_logout,omitempty"`
 	// Whether to accept an organization name instead of an ID on auth endpoints
 	AllowOrganizationNameInAuthenticationAPI *bool `json:"allow_organization_name_in_authentication_api,omitempty" url:"allow_organization_name_in_authentication_api,omitempty"`
 	// Whether to enable flexible factors for MFA in the PostLogin action
@@ -88212,7 +88986,9 @@ type GetTenantSettingsResponseContent struct {
 	// Whether Phone Consolidated Experience is enabled for this tenant.
 	PhoneConsolidatedExperience *bool `json:"phone_consolidated_experience,omitempty" url:"phone_consolidated_experience,omitempty"`
 	// Whether Auth0 Guide (AI-powered assistance) is enabled for this tenant.
-	EnableAiGuide                         *bool                                                `json:"enable_ai_guide,omitempty" url:"enable_ai_guide,omitempty"`
+	EnableAiGuide *bool `json:"enable_ai_guide,omitempty" url:"enable_ai_guide,omitempty"`
+	// Whether session metadata is included in specific tenant logs (slo, oidc_backchannel_logout_failed, oidc_backchannel_logout_succeeded).
+	IncludeSessionMetadataInTenantLogs    *bool                                                `json:"include_session_metadata_in_tenant_logs,omitempty" url:"include_session_metadata_in_tenant_logs,omitempty"`
 	DynamicClientRegistrationSecurityMode *TenantSettingsDynamicClientRegistrationSecurityMode `json:"dynamic_client_registration_security_mode,omitempty" url:"dynamic_client_registration_security_mode,omitempty"`
 	CountryCodes                          *TenantSettingsCountryCodesResponse                  `json:"country_codes,omitempty" url:"country_codes,omitempty"`
 
@@ -88377,6 +89153,13 @@ func (g *GetTenantSettingsResponseContent) GetEnabledLocales() []SupportedLocale
 	return g.EnabledLocales
 }
 
+func (g *GetTenantSettingsResponseContent) GetSecurityHeaders() TenantSettingsNullableSecurityHeaders {
+	if g == nil || g.SecurityHeaders == nil {
+		return TenantSettingsNullableSecurityHeaders{}
+	}
+	return *g.SecurityHeaders
+}
+
 func (g *GetTenantSettingsResponseContent) GetSessionCookie() SessionCookieSchema {
 	if g == nil || g.SessionCookie == nil {
 		return SessionCookieSchema{}
@@ -88473,6 +89256,13 @@ func (g *GetTenantSettingsResponseContent) GetEnableAiGuide() bool {
 		return false
 	}
 	return *g.EnableAiGuide
+}
+
+func (g *GetTenantSettingsResponseContent) GetIncludeSessionMetadataInTenantLogs() bool {
+	if g == nil || g.IncludeSessionMetadataInTenantLogs == nil {
+		return false
+	}
+	return *g.IncludeSessionMetadataInTenantLogs
 }
 
 func (g *GetTenantSettingsResponseContent) GetDynamicClientRegistrationSecurityMode() TenantSettingsDynamicClientRegistrationSecurityMode {
@@ -88657,6 +89447,13 @@ func (g *GetTenantSettingsResponseContent) SetEnabledLocales(enabledLocales []Su
 	g.require(getTenantSettingsResponseContentFieldEnabledLocales)
 }
 
+// SetSecurityHeaders sets the SecurityHeaders field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetTenantSettingsResponseContent) SetSecurityHeaders(securityHeaders *TenantSettingsNullableSecurityHeaders) {
+	g.SecurityHeaders = securityHeaders
+	g.require(getTenantSettingsResponseContentFieldSecurityHeaders)
+}
+
 // SetSessionCookie sets the SessionCookie field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (g *GetTenantSettingsResponseContent) SetSessionCookie(sessionCookie *SessionCookieSchema) {
@@ -88753,6 +89550,13 @@ func (g *GetTenantSettingsResponseContent) SetPhoneConsolidatedExperience(phoneC
 func (g *GetTenantSettingsResponseContent) SetEnableAiGuide(enableAiGuide *bool) {
 	g.EnableAiGuide = enableAiGuide
 	g.require(getTenantSettingsResponseContentFieldEnableAiGuide)
+}
+
+// SetIncludeSessionMetadataInTenantLogs sets the IncludeSessionMetadataInTenantLogs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetTenantSettingsResponseContent) SetIncludeSessionMetadataInTenantLogs(includeSessionMetadataInTenantLogs *bool) {
+	g.IncludeSessionMetadataInTenantLogs = includeSessionMetadataInTenantLogs
+	g.require(getTenantSettingsResponseContentFieldIncludeSessionMetadataInTenantLogs)
 }
 
 // SetDynamicClientRegistrationSecurityMode sets the DynamicClientRegistrationSecurityMode field and marks it as non-optional;
@@ -102429,7 +103233,7 @@ var (
 )
 
 type PhoneTemplate struct {
-	ID           string                            `json:"id" url:"id"`
+	ID           *string                           `json:"id,omitempty" url:"id,omitempty"`
 	Channel      *string                           `json:"channel,omitempty" url:"channel,omitempty"`
 	Customizable *bool                             `json:"customizable,omitempty" url:"customizable,omitempty"`
 	Tenant       *string                           `json:"tenant,omitempty" url:"tenant,omitempty"`
@@ -102446,10 +103250,10 @@ type PhoneTemplate struct {
 }
 
 func (p *PhoneTemplate) GetID() string {
-	if p == nil {
+	if p == nil || p.ID == nil {
 		return ""
 	}
-	return p.ID
+	return *p.ID
 }
 
 func (p *PhoneTemplate) GetChannel() string {
@@ -102510,7 +103314,7 @@ func (p *PhoneTemplate) require(field *big.Int) {
 
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *PhoneTemplate) SetID(id string) {
+func (p *PhoneTemplate) SetID(id *string) {
 	p.ID = id
 	p.require(phoneTemplateFieldID)
 }
@@ -103547,6 +104351,7 @@ const (
 	PromptGroupNameEnumCaptcha                   PromptGroupNameEnum = "captcha"
 	PromptGroupNameEnumBruteForceProtection      PromptGroupNameEnum = "brute-force-protection"
 	PromptGroupNameEnumAsyncApprovalFlow         PromptGroupNameEnum = "async-approval-flow"
+	PromptGroupNameEnumConfirmation              PromptGroupNameEnum = "confirmation"
 )
 
 func NewPromptGroupNameEnumFromString(s string) (PromptGroupNameEnum, error) {
@@ -103623,6 +104428,8 @@ func NewPromptGroupNameEnumFromString(s string) (PromptGroupNameEnum, error) {
 		return PromptGroupNameEnumBruteForceProtection, nil
 	case "async-approval-flow":
 		return PromptGroupNameEnumAsyncApprovalFlow, nil
+	case "confirmation":
+		return PromptGroupNameEnumConfirmation, nil
 	}
 	var t PromptGroupNameEnum
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -104559,7 +105366,7 @@ var (
 )
 
 type ResetPhoneTemplateResponseContent struct {
-	ID           string                            `json:"id" url:"id"`
+	ID           *string                           `json:"id,omitempty" url:"id,omitempty"`
 	Channel      *string                           `json:"channel,omitempty" url:"channel,omitempty"`
 	Customizable *bool                             `json:"customizable,omitempty" url:"customizable,omitempty"`
 	Tenant       *string                           `json:"tenant,omitempty" url:"tenant,omitempty"`
@@ -104576,10 +105383,10 @@ type ResetPhoneTemplateResponseContent struct {
 }
 
 func (r *ResetPhoneTemplateResponseContent) GetID() string {
-	if r == nil {
+	if r == nil || r.ID == nil {
 		return ""
 	}
-	return r.ID
+	return *r.ID
 }
 
 func (r *ResetPhoneTemplateResponseContent) GetChannel() string {
@@ -104640,7 +105447,7 @@ func (r *ResetPhoneTemplateResponseContent) require(field *big.Int) {
 
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (r *ResetPhoneTemplateResponseContent) SetID(id string) {
+func (r *ResetPhoneTemplateResponseContent) SetID(id *string) {
 	r.ID = id
 	r.require(resetPhoneTemplateResponseContentFieldID)
 }
@@ -106386,6 +107193,7 @@ const (
 	ScreenGroupNameEnumAsyncApprovalError                        ScreenGroupNameEnum = "async-approval-error"
 	ScreenGroupNameEnumAsyncApprovalAccepted                     ScreenGroupNameEnum = "async-approval-accepted"
 	ScreenGroupNameEnumAsyncApprovalDenied                       ScreenGroupNameEnum = "async-approval-denied"
+	ScreenGroupNameEnumConfirmation                              ScreenGroupNameEnum = "confirmation"
 	ScreenGroupNameEnumAsyncApprovalWrongUser                    ScreenGroupNameEnum = "async-approval-wrong-user"
 )
 
@@ -106567,6 +107375,8 @@ func NewScreenGroupNameEnumFromString(s string) (ScreenGroupNameEnum, error) {
 		return ScreenGroupNameEnumAsyncApprovalAccepted, nil
 	case "async-approval-denied":
 		return ScreenGroupNameEnumAsyncApprovalDenied, nil
+	case "confirmation":
+		return ScreenGroupNameEnumConfirmation, nil
 	case "async-approval-wrong-user":
 		return ScreenGroupNameEnumAsyncApprovalWrongUser, nil
 	}
@@ -112985,6 +113795,107 @@ func (t *TenantSettingsMtls) MarshalJSON() ([]byte, error) {
 }
 
 func (t *TenantSettingsMtls) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+// Security headers configuration for tenant responses.
+var (
+	tenantSettingsNullableSecurityHeadersFieldContentSecurityPolicy = big.NewInt(1 << 0)
+	tenantSettingsNullableSecurityHeadersFieldXXSSProtection        = big.NewInt(1 << 1)
+)
+
+type TenantSettingsNullableSecurityHeaders struct {
+	ContentSecurityPolicy *ContentSecurityPolicyConfig `json:"content_security_policy,omitempty" url:"content_security_policy,omitempty"`
+	XXSSProtection        *XSSProtectionConfig         `json:"x_xss_protection,omitempty" url:"x_xss_protection,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TenantSettingsNullableSecurityHeaders) GetContentSecurityPolicy() ContentSecurityPolicyConfig {
+	if t == nil || t.ContentSecurityPolicy == nil {
+		return ContentSecurityPolicyConfig{}
+	}
+	return *t.ContentSecurityPolicy
+}
+
+func (t *TenantSettingsNullableSecurityHeaders) GetXXSSProtection() XSSProtectionConfig {
+	if t == nil || t.XXSSProtection == nil {
+		return XSSProtectionConfig{}
+	}
+	return *t.XXSSProtection
+}
+
+func (t *TenantSettingsNullableSecurityHeaders) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TenantSettingsNullableSecurityHeaders) require(field *big.Int) {
+	if t.explicitFields == nil {
+		t.explicitFields = big.NewInt(0)
+	}
+	t.explicitFields.Or(t.explicitFields, field)
+}
+
+// SetContentSecurityPolicy sets the ContentSecurityPolicy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TenantSettingsNullableSecurityHeaders) SetContentSecurityPolicy(contentSecurityPolicy *ContentSecurityPolicyConfig) {
+	t.ContentSecurityPolicy = contentSecurityPolicy
+	t.require(tenantSettingsNullableSecurityHeadersFieldContentSecurityPolicy)
+}
+
+// SetXXSSProtection sets the XXSSProtection field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TenantSettingsNullableSecurityHeaders) SetXXSSProtection(xXSSProtection *XSSProtectionConfig) {
+	t.XXSSProtection = xXSSProtection
+	t.require(tenantSettingsNullableSecurityHeadersFieldXXSSProtection)
+}
+
+func (t *TenantSettingsNullableSecurityHeaders) UnmarshalJSON(data []byte) error {
+	type unmarshaler TenantSettingsNullableSecurityHeaders
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*t = TenantSettingsNullableSecurityHeaders(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TenantSettingsNullableSecurityHeaders) MarshalJSON() ([]byte, error) {
+	type embed TenantSettingsNullableSecurityHeaders
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TenantSettingsNullableSecurityHeaders) String() string {
 	if t == nil {
 		return "<nil>"
 	}
@@ -126589,7 +127500,7 @@ var (
 )
 
 type UpdatePhoneTemplateResponseContent struct {
-	ID           string                            `json:"id" url:"id"`
+	ID           *string                           `json:"id,omitempty" url:"id,omitempty"`
 	Channel      *string                           `json:"channel,omitempty" url:"channel,omitempty"`
 	Customizable *bool                             `json:"customizable,omitempty" url:"customizable,omitempty"`
 	Tenant       *string                           `json:"tenant,omitempty" url:"tenant,omitempty"`
@@ -126606,10 +127517,10 @@ type UpdatePhoneTemplateResponseContent struct {
 }
 
 func (u *UpdatePhoneTemplateResponseContent) GetID() string {
-	if u == nil {
+	if u == nil || u.ID == nil {
 		return ""
 	}
-	return u.ID
+	return *u.ID
 }
 
 func (u *UpdatePhoneTemplateResponseContent) GetChannel() string {
@@ -126670,7 +127581,7 @@ func (u *UpdatePhoneTemplateResponseContent) require(field *big.Int) {
 
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdatePhoneTemplateResponseContent) SetID(id string) {
+func (u *UpdatePhoneTemplateResponseContent) SetID(id *string) {
 	u.ID = id
 	u.require(updatePhoneTemplateResponseContentFieldID)
 }
@@ -127304,22 +128215,24 @@ var (
 	updateTenantSettingsResponseContentFieldSandboxVersionsAvailable                       = big.NewInt(1 << 19)
 	updateTenantSettingsResponseContentFieldDefaultRedirectionURI                          = big.NewInt(1 << 20)
 	updateTenantSettingsResponseContentFieldEnabledLocales                                 = big.NewInt(1 << 21)
-	updateTenantSettingsResponseContentFieldSessionCookie                                  = big.NewInt(1 << 22)
-	updateTenantSettingsResponseContentFieldSessions                                       = big.NewInt(1 << 23)
-	updateTenantSettingsResponseContentFieldOidcLogout                                     = big.NewInt(1 << 24)
-	updateTenantSettingsResponseContentFieldAllowOrganizationNameInAuthenticationAPI       = big.NewInt(1 << 25)
-	updateTenantSettingsResponseContentFieldCustomizeMfaInPostloginAction                  = big.NewInt(1 << 26)
-	updateTenantSettingsResponseContentFieldAcrValuesSupported                             = big.NewInt(1 << 27)
-	updateTenantSettingsResponseContentFieldMtls                                           = big.NewInt(1 << 28)
-	updateTenantSettingsResponseContentFieldPushedAuthorizationRequestsSupported           = big.NewInt(1 << 29)
-	updateTenantSettingsResponseContentFieldAuthorizationResponseIssParameterSupported     = big.NewInt(1 << 30)
-	updateTenantSettingsResponseContentFieldSkipNonVerifiableCallbackURIConfirmationPrompt = big.NewInt(1 << 31)
-	updateTenantSettingsResponseContentFieldResourceParameterProfile                       = big.NewInt(1 << 32)
-	updateTenantSettingsResponseContentFieldClientIDMetadataDocumentSupported              = big.NewInt(1 << 33)
-	updateTenantSettingsResponseContentFieldPhoneConsolidatedExperience                    = big.NewInt(1 << 34)
-	updateTenantSettingsResponseContentFieldEnableAiGuide                                  = big.NewInt(1 << 35)
-	updateTenantSettingsResponseContentFieldDynamicClientRegistrationSecurityMode          = big.NewInt(1 << 36)
-	updateTenantSettingsResponseContentFieldCountryCodes                                   = big.NewInt(1 << 37)
+	updateTenantSettingsResponseContentFieldSecurityHeaders                                = big.NewInt(1 << 22)
+	updateTenantSettingsResponseContentFieldSessionCookie                                  = big.NewInt(1 << 23)
+	updateTenantSettingsResponseContentFieldSessions                                       = big.NewInt(1 << 24)
+	updateTenantSettingsResponseContentFieldOidcLogout                                     = big.NewInt(1 << 25)
+	updateTenantSettingsResponseContentFieldAllowOrganizationNameInAuthenticationAPI       = big.NewInt(1 << 26)
+	updateTenantSettingsResponseContentFieldCustomizeMfaInPostloginAction                  = big.NewInt(1 << 27)
+	updateTenantSettingsResponseContentFieldAcrValuesSupported                             = big.NewInt(1 << 28)
+	updateTenantSettingsResponseContentFieldMtls                                           = big.NewInt(1 << 29)
+	updateTenantSettingsResponseContentFieldPushedAuthorizationRequestsSupported           = big.NewInt(1 << 30)
+	updateTenantSettingsResponseContentFieldAuthorizationResponseIssParameterSupported     = big.NewInt(1 << 31)
+	updateTenantSettingsResponseContentFieldSkipNonVerifiableCallbackURIConfirmationPrompt = big.NewInt(1 << 32)
+	updateTenantSettingsResponseContentFieldResourceParameterProfile                       = big.NewInt(1 << 33)
+	updateTenantSettingsResponseContentFieldClientIDMetadataDocumentSupported              = big.NewInt(1 << 34)
+	updateTenantSettingsResponseContentFieldPhoneConsolidatedExperience                    = big.NewInt(1 << 35)
+	updateTenantSettingsResponseContentFieldEnableAiGuide                                  = big.NewInt(1 << 36)
+	updateTenantSettingsResponseContentFieldIncludeSessionMetadataInTenantLogs             = big.NewInt(1 << 37)
+	updateTenantSettingsResponseContentFieldDynamicClientRegistrationSecurityMode          = big.NewInt(1 << 38)
+	updateTenantSettingsResponseContentFieldCountryCodes                                   = big.NewInt(1 << 39)
 )
 
 type UpdateTenantSettingsResponseContent struct {
@@ -127360,10 +128273,11 @@ type UpdateTenantSettingsResponseContent struct {
 	// The default absolute redirection uri, must be https
 	DefaultRedirectionURI *string `json:"default_redirection_uri,omitempty" url:"default_redirection_uri,omitempty"`
 	// Supported locales for the user interface.
-	EnabledLocales []SupportedLocales        `json:"enabled_locales,omitempty" url:"enabled_locales,omitempty"`
-	SessionCookie  *SessionCookieSchema      `json:"session_cookie,omitempty" url:"session_cookie,omitempty"`
-	Sessions       *TenantSettingsSessions   `json:"sessions,omitempty" url:"sessions,omitempty"`
-	OidcLogout     *TenantOidcLogoutSettings `json:"oidc_logout,omitempty" url:"oidc_logout,omitempty"`
+	EnabledLocales  []SupportedLocales                     `json:"enabled_locales,omitempty" url:"enabled_locales,omitempty"`
+	SecurityHeaders *TenantSettingsNullableSecurityHeaders `json:"security_headers,omitempty" url:"security_headers,omitempty"`
+	SessionCookie   *SessionCookieSchema                   `json:"session_cookie,omitempty" url:"session_cookie,omitempty"`
+	Sessions        *TenantSettingsSessions                `json:"sessions,omitempty" url:"sessions,omitempty"`
+	OidcLogout      *TenantOidcLogoutSettings              `json:"oidc_logout,omitempty" url:"oidc_logout,omitempty"`
 	// Whether to accept an organization name instead of an ID on auth endpoints
 	AllowOrganizationNameInAuthenticationAPI *bool `json:"allow_organization_name_in_authentication_api,omitempty" url:"allow_organization_name_in_authentication_api,omitempty"`
 	// Whether to enable flexible factors for MFA in the PostLogin action
@@ -127385,7 +128299,9 @@ type UpdateTenantSettingsResponseContent struct {
 	// Whether Phone Consolidated Experience is enabled for this tenant.
 	PhoneConsolidatedExperience *bool `json:"phone_consolidated_experience,omitempty" url:"phone_consolidated_experience,omitempty"`
 	// Whether Auth0 Guide (AI-powered assistance) is enabled for this tenant.
-	EnableAiGuide                         *bool                                                `json:"enable_ai_guide,omitempty" url:"enable_ai_guide,omitempty"`
+	EnableAiGuide *bool `json:"enable_ai_guide,omitempty" url:"enable_ai_guide,omitempty"`
+	// Whether session metadata is included in specific tenant logs (slo, oidc_backchannel_logout_failed, oidc_backchannel_logout_succeeded).
+	IncludeSessionMetadataInTenantLogs    *bool                                                `json:"include_session_metadata_in_tenant_logs,omitempty" url:"include_session_metadata_in_tenant_logs,omitempty"`
 	DynamicClientRegistrationSecurityMode *TenantSettingsDynamicClientRegistrationSecurityMode `json:"dynamic_client_registration_security_mode,omitempty" url:"dynamic_client_registration_security_mode,omitempty"`
 	CountryCodes                          *TenantSettingsCountryCodesResponse                  `json:"country_codes,omitempty" url:"country_codes,omitempty"`
 
@@ -127550,6 +128466,13 @@ func (u *UpdateTenantSettingsResponseContent) GetEnabledLocales() []SupportedLoc
 	return u.EnabledLocales
 }
 
+func (u *UpdateTenantSettingsResponseContent) GetSecurityHeaders() TenantSettingsNullableSecurityHeaders {
+	if u == nil || u.SecurityHeaders == nil {
+		return TenantSettingsNullableSecurityHeaders{}
+	}
+	return *u.SecurityHeaders
+}
+
 func (u *UpdateTenantSettingsResponseContent) GetSessionCookie() SessionCookieSchema {
 	if u == nil || u.SessionCookie == nil {
 		return SessionCookieSchema{}
@@ -127646,6 +128569,13 @@ func (u *UpdateTenantSettingsResponseContent) GetEnableAiGuide() bool {
 		return false
 	}
 	return *u.EnableAiGuide
+}
+
+func (u *UpdateTenantSettingsResponseContent) GetIncludeSessionMetadataInTenantLogs() bool {
+	if u == nil || u.IncludeSessionMetadataInTenantLogs == nil {
+		return false
+	}
+	return *u.IncludeSessionMetadataInTenantLogs
 }
 
 func (u *UpdateTenantSettingsResponseContent) GetDynamicClientRegistrationSecurityMode() TenantSettingsDynamicClientRegistrationSecurityMode {
@@ -127830,6 +128760,13 @@ func (u *UpdateTenantSettingsResponseContent) SetEnabledLocales(enabledLocales [
 	u.require(updateTenantSettingsResponseContentFieldEnabledLocales)
 }
 
+// SetSecurityHeaders sets the SecurityHeaders field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateTenantSettingsResponseContent) SetSecurityHeaders(securityHeaders *TenantSettingsNullableSecurityHeaders) {
+	u.SecurityHeaders = securityHeaders
+	u.require(updateTenantSettingsResponseContentFieldSecurityHeaders)
+}
+
 // SetSessionCookie sets the SessionCookie field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (u *UpdateTenantSettingsResponseContent) SetSessionCookie(sessionCookie *SessionCookieSchema) {
@@ -127926,6 +128863,13 @@ func (u *UpdateTenantSettingsResponseContent) SetPhoneConsolidatedExperience(pho
 func (u *UpdateTenantSettingsResponseContent) SetEnableAiGuide(enableAiGuide *bool) {
 	u.EnableAiGuide = enableAiGuide
 	u.require(updateTenantSettingsResponseContentFieldEnableAiGuide)
+}
+
+// SetIncludeSessionMetadataInTenantLogs sets the IncludeSessionMetadataInTenantLogs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateTenantSettingsResponseContent) SetIncludeSessionMetadataInTenantLogs(includeSessionMetadataInTenantLogs *bool) {
+	u.IncludeSessionMetadataInTenantLogs = includeSessionMetadataInTenantLogs
+	u.require(updateTenantSettingsResponseContentFieldIncludeSessionMetadataInTenantLogs)
 }
 
 // SetDynamicClientRegistrationSecurityMode sets the DynamicClientRegistrationSecurityMode field and marks it as non-optional;
@@ -131545,4 +132489,143 @@ func (v *VerifiableCredentialTemplateResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", v)
+}
+
+// X-XSS-Protection header configuration (deprecated header, use CSP instead).
+var (
+	xSSProtectionConfigFieldEnabled   = big.NewInt(1 << 0)
+	xSSProtectionConfigFieldMode      = big.NewInt(1 << 1)
+	xSSProtectionConfigFieldReportURI = big.NewInt(1 << 2)
+)
+
+type XSSProtectionConfig struct {
+	// Whether X-XSS-Protection header is enabled.
+	Enabled *bool              `json:"enabled,omitempty" url:"enabled,omitempty"`
+	Mode    *XSSProtectionMode `json:"mode,omitempty" url:"mode,omitempty"`
+	// HTTPS endpoint for X-XSS-Protection violation reports.
+	ReportURI *string `json:"report_uri,omitempty" url:"report_uri,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (x *XSSProtectionConfig) GetEnabled() bool {
+	if x == nil || x.Enabled == nil {
+		return false
+	}
+	return *x.Enabled
+}
+
+func (x *XSSProtectionConfig) GetMode() XSSProtectionMode {
+	if x == nil || x.Mode == nil {
+		return ""
+	}
+	return *x.Mode
+}
+
+func (x *XSSProtectionConfig) GetReportURI() string {
+	if x == nil || x.ReportURI == nil {
+		return ""
+	}
+	return *x.ReportURI
+}
+
+func (x *XSSProtectionConfig) GetExtraProperties() map[string]interface{} {
+	if x == nil {
+		return nil
+	}
+	return x.extraProperties
+}
+
+func (x *XSSProtectionConfig) require(field *big.Int) {
+	if x.explicitFields == nil {
+		x.explicitFields = big.NewInt(0)
+	}
+	x.explicitFields.Or(x.explicitFields, field)
+}
+
+// SetEnabled sets the Enabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (x *XSSProtectionConfig) SetEnabled(enabled *bool) {
+	x.Enabled = enabled
+	x.require(xSSProtectionConfigFieldEnabled)
+}
+
+// SetMode sets the Mode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (x *XSSProtectionConfig) SetMode(mode *XSSProtectionMode) {
+	x.Mode = mode
+	x.require(xSSProtectionConfigFieldMode)
+}
+
+// SetReportURI sets the ReportURI field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (x *XSSProtectionConfig) SetReportURI(reportURI *string) {
+	x.ReportURI = reportURI
+	x.require(xSSProtectionConfigFieldReportURI)
+}
+
+func (x *XSSProtectionConfig) UnmarshalJSON(data []byte) error {
+	type unmarshaler XSSProtectionConfig
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*x = XSSProtectionConfig(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *x)
+	if err != nil {
+		return err
+	}
+	x.extraProperties = extraProperties
+	x.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (x *XSSProtectionConfig) MarshalJSON() ([]byte, error) {
+	type embed XSSProtectionConfig
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*x),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, x.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (x *XSSProtectionConfig) String() string {
+	if x == nil {
+		return "<nil>"
+	}
+	if len(x.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(x.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(x); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", x)
+}
+
+// X-XSS-Protection mode: block.
+type XSSProtectionMode string
+
+const (
+	XSSProtectionModeBlock XSSProtectionMode = "block"
+)
+
+func NewXSSProtectionModeFromString(s string) (XSSProtectionMode, error) {
+	switch s {
+	case "block":
+		return XSSProtectionModeBlock, nil
+	}
+	var t XSSProtectionMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (x XSSProtectionMode) Ptr() *XSSProtectionMode {
+	return &x
 }
